@@ -1,0 +1,9 @@
+type Row = Strings
+type Rows = Array<Strings>
+
+struct Sqlite:
+    handle i8[]
+
+    fn err(prefix String) String:
+        raw i8[] = sqlite::sqlite3_errmsg(self.handle)
+        if raw == []:
