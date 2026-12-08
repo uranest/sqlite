@@ -16,3 +16,12 @@ struct Sqlite:
         code i32 = sqlite::sqlite3_open(path.chars(), &handle)
         db Sqlite = {handle: handle}
         if code != sqlite::OK:
+            msg String = db.err($"sqlite open {path}")
+            if handle != []:
+                sqlite::sqlite3_close(handle)
+            return Promise::fail(msg)
+        return Promise::ok(db)
+
+    fn close() Status:
+        if self.handle == []:
+            return Status::ok(0)
