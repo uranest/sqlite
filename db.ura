@@ -25,3 +25,12 @@ struct Sqlite:
     fn close() Status:
         if self.handle == []:
             return Status::ok(0)
+        code i32 = sqlite::sqlite3_close(self.handle)
+        self.handle = []
+        if code != sqlite::OK:
+            return Status::fail("sqlite close failed\n")
+        return Status::ok(0)
+
+    fn exec(sql String) Status:
+        err i8[] = []
+        code i32 = sqlite::sqlite3_exec(self.handle, sql.chars(), [], [], &err)
