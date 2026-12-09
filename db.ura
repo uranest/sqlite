@@ -34,3 +34,13 @@ struct Sqlite:
     fn exec(sql String) Status:
         err i8[] = []
         code i32 = sqlite::sqlite3_exec(self.handle, sql.chars(), [], [], &err)
+        if code != sqlite::OK:
+            msg String
+            if err != []:
+                msg = String::create(err)
+                sqlite::sqlite3_free(err)
+                return Status::fail($"sqlite exec: {msg}\n")
+            return Status::fail(self.err("sqlite exec"))
+        return Status::ok(0)
+
+    fn query(sql String) Promise<Rows>:
