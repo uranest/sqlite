@@ -53,3 +53,12 @@ struct Sqlite:
         rows Rows
         while True:
             code = sqlite::sqlite3_step(stmt)
+            if code == sqlite::DONE:
+                break
+            if code != sqlite::ROW:
+                sqlite::sqlite3_finalize(stmt)
+                return Promise::fail(self.err($"sqlite step {sql}"))
+
+            row Row
+            cols i32 = sqlite::sqlite3_column_count(stmt)
+            i i32 = 0
