@@ -62,3 +62,12 @@ struct Sqlite:
             row Row
             cols i32 = sqlite::sqlite3_column_count(stmt)
             i i32 = 0
+            while i < cols:
+                text i8[] = sqlite::sqlite3_column_text(stmt, i)
+                if text == []:
+                    cell String
+                    row.push(cell)
+                else:
+                    row.push(String::create(text))
+                i += 1
+            rows.push(row)
