@@ -71,3 +71,12 @@ struct Sqlite:
                     row.push(String::create(text))
                 i += 1
             rows.push(row)
+
+        sqlite::sqlite3_finalize(stmt)
+        return Promise::ok(rows)
+
+    fn changes() i32:
+        return sqlite::sqlite3_changes(self.handle)
+
+operator = (left &Sqlite, right &Sqlite):
+    left.handle = right.handle
