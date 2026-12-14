@@ -9,3 +9,8 @@ Thin libsqlite3 bindings for Ura. Apps usually want `@/db` instead.
   @/sqlite      ← this package
     │
     ▼
+  libsqlite3
+```
+
+## Install
+
