@@ -14,3 +14,9 @@ Thin libsqlite3 bindings for Ura. Apps usually want `@/db` instead.
 
 ## Install
 
+```
+ura install sqlite
+```
+
+Needs `libsqlite3` on the system (`apt install libsqlite3-dev` / `brew install sqlite`).
+
