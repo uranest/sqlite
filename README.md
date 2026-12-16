@@ -20,3 +20,9 @@ ura install sqlite
 
 Needs `libsqlite3` on the system (`apt install libsqlite3-dev` / `brew install sqlite`).
 
+## Open a file
+
+```ura
+use "@/sqlite"
+
+match Sqlite::open("app.db"):
