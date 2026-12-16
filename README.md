@@ -26,3 +26,8 @@ Needs `libsqlite3` on the system (`apt install libsqlite3-dev` / `brew install s
 use "@/sqlite"
 
 match Sqlite::open("app.db"):
+    case ok(db): db.exec("create table t(x integer)")
+    case fail(e): io::err(e.chars())
+```
+
+Apps: prefer `@/db` (`Db::create(Driver::SQLITE)`).
