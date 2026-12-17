@@ -31,3 +31,8 @@ match Sqlite::open("app.db"):
 ```
 
 Apps: prefer `@/db` (`Db::create(Driver::SQLITE)`).
+
+## When to use which
+
+| Package | Use when |
+|---|---|
