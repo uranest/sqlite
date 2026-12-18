@@ -36,3 +36,9 @@ Apps: prefer `@/db` (`Db::create(Driver::SQLITE)`).
 
 | Package | Use when |
 |---|---|
+| `@/db` | app code, one API for drivers |
+| `@/sqlite` | you need sqlite-only details |
+
+## See also
+
+- [uranest/db](https://github.com/uranest/db)
