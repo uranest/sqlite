@@ -1,0 +1,34 @@
+use "@/core"
+
+@if has("sqlite3"):
+    use "./bindings"
+    use "./conn"
+@else:
+    type Row = Strings
+    type Rows = Array<Strings>
+
+    struct Sqlite:
+        handle i8[]
+
+        pub fn open(path String) Promise<Sqlite>:
+            return Promise::fail("sqlite: library not found\n")
+
+        fn close() Status:
+            return Status::ok(0)
+
+        fn exec(sql String) Status:
+            return Status::fail("sqlite: library not found\n")
+
+        fn query(sql String) Promise<Rows>:
+            return Promise::fail("sqlite: library not found\n")
+
+        fn changes() i32:
+            return 0
+
+    operator = (left &Sqlite, right &Sqlite):
+        left.handle = right.handle
+        right.handle = []
+
+    operator clean(db &Sqlite):
+        db.handle = []
+@end

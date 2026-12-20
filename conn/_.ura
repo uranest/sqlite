@@ -1,0 +1,25 @@
+type Row = Strings
+type Rows = Array<Strings>
+
+struct Sqlite:
+    handle i8[]
+
+    use "./open"
+    use "./run"
+
+operator = (left &Sqlite, right &Sqlite):
+    same bool = left.handle == right.handle
+    if same:
+        return
+    live bool = left.handle != []
+    if live:
+        sqlite::sqlite3_close(left.handle)
+    left.handle = right.handle
+    right.handle = []
+
+operator clean(db &Sqlite):
+    empty bool = db.handle == []
+    if empty:
+        return
+    sqlite::sqlite3_close(db.handle)
+    db.handle = []

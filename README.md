@@ -1,44 +1,86 @@
-# sqlite
+<p align="center">
+  <img src="https://raw.githubusercontent.com/uranest/math/main/logo.png" width="110" alt="Ura">
+</p>
 
-Thin libsqlite3 bindings for Ura. Apps usually want `@/db` instead.
+<h1 align="center">sqlite</h1>
 
-```
-  @/db          ← prefer this in apps
-    │
-    ▼
-  @/sqlite      ← this package
-    │
-    ▼
-  libsqlite3
-```
+<p align="center">
+  libsqlite3 for <a href="https://github.com/uranest/ura">ura</a>.<br>
+  App code should use <a href="https://github.com/uranest/db"><code>@/db</code></a>; this package is the driver.
+</p>
 
-## Install
+<p align="center">
+  <img src="https://img.shields.io/badge/version-0.0.1-2F74E8" alt="version 0.0.1">
+  <img src="https://img.shields.io/badge/links-sqlite3-555" alt="links sqlite3">
+</p>
 
-```
-ura install sqlite
-```
+---
 
-Needs `libsqlite3` on the system (`apt install libsqlite3-dev` / `brew install sqlite`).
-
-## Open a file
+## Use
 
 ```ura
+use "@/core"
 use "@/sqlite"
 
-match Sqlite::open("app.db"):
-    case ok(db): db.exec("create table t(x integer)")
-    case fail(e): io::err(e.chars())
+fn main() i32:
+    db Sqlite
+    match Sqlite::open(":memory:"):
+        case fail(why):
+            io::err(why.chars())
+            return 1
+        case pending():
+            return 1
+        case ok(got):
+            db = got
+
+    match db.exec("create table t(id integer, name text)"):
+        case fail(why):
+            io::err(why.chars())
+            return 1
+        case pending():
+            return 1
+        case ok(_):
+
+    match db.query("select id, name from t"):
+        case fail(why):
+            io::err(why.chars())
+            return 1
+        case pending():
+            return 1
+        case ok(rows):
+            for row in rows:
+                io::out($"{row[0]} {row[1]}\n")
+
+    match db.close():
+        case fail(why):
+            io::err(why.chars())
+            return 1
+        case pending():
+            return 1
+        case ok(_):
+    return 0
 ```
 
-Apps: prefer `@/db` (`Db::create(Driver::SQLITE)`).
+A dropped `Sqlite` closes itself. `close()` is still there when you want the status.
 
-## When to use which
+## API
 
-| Package | Use when |
+| Call | Result |
 |---|---|
-| `@/db` | app code, one API for drivers |
-| `@/sqlite` | you need sqlite-only details |
+| `Sqlite::open(path)` | `Promise<Sqlite>` |
+| `db.exec(sql)` | `Status` |
+| `db.query(sql)` | `Promise<Rows>` |
+| `db.changes()` | `i32` |
+| `db.close()` | `Status` |
 
-## See also
+## Files
 
-- [uranest/db](https://github.com/uranest/db)
+```
+_.ura
+bindings/_.ura
+conn/_.ura
+conn/open.ura
+conn/run.ura
+```
+
+If the library is missing, `Sqlite::open` fails with a clear reason.

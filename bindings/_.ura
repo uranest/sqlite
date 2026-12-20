@@ -1,16 +1,4 @@
-// uranest/sqlite — thin libsqlite3 bindings + Sqlite helpers.
-//
-//     use "@/sqlite"
-//     match Sqlite::open("app.db"):
-//         case ok(db): db.exec("create table t(x integer)")
-//         case fail(e): io::err(e.chars())
-//
-// Apps: prefer @/db (Db::create(Driver::SQLITE)).
-
 link "sqlite3"
-
-use "@/core"
-use "@/cstd"
 
 mod sqlite:
     OK i32 = 0
@@ -28,5 +16,3 @@ mod sqlite:
     proto sqlite3_errmsg(db i8[]) i8[]
     proto sqlite3_free(p i8[]) void
     proto sqlite3_changes(db i8[]) i32
-
-use "./db"
