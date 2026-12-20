@@ -9,6 +9,7 @@ mod sqlite:
     proto sqlite3_close(db i8[]) i32
     proto sqlite3_exec(db i8[], sql char[], callback i8[], arg i8[], errmsg &i8[]) i32
     proto sqlite3_prepare_v2(db i8[], sql char[], nByte i32, ppStmt &i8[], pzTail &i8[]) i32
+    proto sqlite3_bind_text(stmt i8[], idx i32, value char[], n i32, destroy i8[]) i32
     proto sqlite3_step(stmt i8[]) i32
     proto sqlite3_finalize(stmt i8[]) i32
     proto sqlite3_column_count(stmt i8[]) i32

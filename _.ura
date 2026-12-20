@@ -19,7 +19,13 @@ use "@/core"
         fn exec(sql String) Status:
             return Status::fail("sqlite: library not found\n")
 
+        fn execParams(sql String, args Array<String>) Status:
+            return Status::fail("sqlite: library not found\n")
+
         fn query(sql String) Promise<Rows>:
+            return Promise::fail("sqlite: library not found\n")
+
+        fn queryParams(sql String, args Array<String>) Promise<Rows>:
             return Promise::fail("sqlite: library not found\n")
 
         fn changes() i32:

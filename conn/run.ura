@@ -1,3 +1,38 @@
+fn bindArgs(stmt i8[], args &Array<String>) Status:
+    i i32 = 0
+    while i < args.size:
+        code i32 = sqlite::sqlite3_bind_text(stmt, i + 1, $args[i], args[i].size, [])
+        if code != sqlite::OK:
+            return Status::fail(self.err("sqlite bind"))
+        i += 1
+    return Status::ok(0)
+
+fn readRows(stmt i8[], sql String) Promise<Rows>:
+    rows Rows
+    while True:
+        code i32 = sqlite::sqlite3_step(stmt)
+        done bool = code == sqlite::DONE
+        if done:
+            break
+        rowOk bool = code == sqlite::ROW
+        if not rowOk:
+            return Promise::fail(self.err($"sqlite step {sql}"))
+
+        row Row
+        cols i32 = sqlite::sqlite3_column_count(stmt)
+        i i32 = 0
+        while i < cols:
+            text i8[] = sqlite::sqlite3_column_text(stmt, i)
+            missing bool = text == []
+            if missing:
+                cell String
+                row.push(cell)
+            else:
+                row.push(String::create(text))
+            i += 1
+        rows.push(row)
+    return Promise::ok(rows)
+
 fn exec(sql String) Status:
     empty bool = self.handle == []
     if empty:
@@ -15,7 +50,46 @@ fn exec(sql String) Status:
         return Status::fail(self.err("sqlite exec"))
     return Status::ok(0)
 
+fn execParams(sql String, args Array<String>) Status:
+    empty bool = self.handle == []
+    if empty:
+        return Status::fail("sqlite: closed\n")
+    stmt i8[] = []
+    tail i8[] = []
+    code i32 = sqlite::sqlite3_prepare_v2(self.handle, sql.chars(), -1, &stmt, &tail)
+    failed bool = code != sqlite::OK
+    if failed:
+        live bool = stmt != []
+        if live:
+            sqlite::sqlite3_finalize(stmt)
+        return Status::fail(self.err($"sqlite prepare {sql}"))
+
+    match self.bindArgs(stmt, &args):
+        case fail(e):
+            sqlite::sqlite3_finalize(stmt)
+            return Status::fail(e)
+        case pending():
+            sqlite::sqlite3_finalize(stmt)
+            return Status::fail("sqlite bind pending\n")
+
+    while True:
+        code = sqlite::sqlite3_step(stmt)
+        done bool = code == sqlite::DONE
+        if done:
+            break
+        rowOk bool = code == sqlite::ROW
+        if not rowOk:
+            sqlite::sqlite3_finalize(stmt)
+            return Status::fail(self.err($"sqlite step {sql}"))
+
+    sqlite::sqlite3_finalize(stmt)
+    return Status::ok(0)
+
 fn query(sql String) Promise<Rows>:
+    empty Array<String>
+    return self.queryParams(sql, empty)
+
+fn queryParams(sql String, args Array<String>) Promise<Rows>:
     empty bool = self.handle == []
     if empty:
         return Promise::fail("sqlite: closed\n")
@@ -29,30 +103,23 @@ fn query(sql String) Promise<Rows>:
             sqlite::sqlite3_finalize(stmt)
         return Promise::fail(self.err($"sqlite prepare {sql}"))
 
-    rows Rows
-    while True:
-        code = sqlite::sqlite3_step(stmt)
-        done bool = code == sqlite::DONE
-        if done:
-            break
-        rowOk bool = code == sqlite::ROW
-        if not rowOk:
+    match self.bindArgs(stmt, &args):
+        case fail(e):
             sqlite::sqlite3_finalize(stmt)
-            return Promise::fail(self.err($"sqlite step {sql}"))
+            return Promise::fail(e)
+        case pending():
+            sqlite::sqlite3_finalize(stmt)
+            return Promise::fail("sqlite bind pending\n")
 
-        row Row
-        cols i32 = sqlite::sqlite3_column_count(stmt)
-        i i32 = 0
-        while i < cols:
-            text i8[] = sqlite::sqlite3_column_text(stmt, i)
-            missing bool = text == []
-            if missing:
-                cell String
-                row.push(cell)
-            else:
-                row.push(String::create(text))
-            i += 1
-        rows.push(row)
+    rows Rows = match self.readRows(stmt, sql):
+                case fail(e):
+                    sqlite::sqlite3_finalize(stmt)
+                    return Promise::fail(e)
+                case pending():
+                    sqlite::sqlite3_finalize(stmt)
+                    return Promise::fail("sqlite query pending\n")
+                case ok(got):
+                    got
 
     sqlite::sqlite3_finalize(stmt)
     return Promise::ok(rows)

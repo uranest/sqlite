@@ -23,15 +23,14 @@ use "@/core"
 use "@/sqlite"
 
 fn main() i32:
-    db Sqlite
-    match Sqlite::open(":memory:"):
-        case fail(why):
-            io::err(why.chars())
-            return 1
-        case pending():
-            return 1
-        case ok(got):
-            db = got
+    db Sqlite = match Sqlite::open(":memory:"):
+                case fail(why):
+                    io::err(why.chars())
+                    return 1
+                case pending():
+                    return 1
+                case ok(got):
+                    got
 
     match db.exec("create table t(id integer, name text)"):
         case fail(why):
@@ -39,7 +38,6 @@ fn main() i32:
             return 1
         case pending():
             return 1
-        case ok(_):
 
     match db.query("select id, name from t"):
         case fail(why):
@@ -57,7 +55,6 @@ fn main() i32:
             return 1
         case pending():
             return 1
-        case ok(_):
     return 0
 ```
 
@@ -69,7 +66,9 @@ A dropped `Sqlite` closes itself. `close()` is still there when you want the sta
 |---|---|
 | `Sqlite::open(path)` | `Promise<Sqlite>` |
 | `db.exec(sql)` | `Status` |
+| `db.execParams(sql, args)` | `Status`; `?` placeholders |
 | `db.query(sql)` | `Promise<Rows>` |
+| `db.queryParams(sql, args)` | `Promise<Rows>`; `?` placeholders |
 | `db.changes()` | `i32` |
 | `db.close()` | `Status` |
 
