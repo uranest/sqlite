@@ -84,6 +84,15 @@ conn/run.ura
 
 If the library is missing, `Sqlite::open` fails with a clear reason.
 
+## Native library
+
+```
+make          # install libsqlite3 if it is missing, any OS and arch
+make check    # report os, arch, and whether the library is present
+```
+
+`make` writes the shared library into `./native`. Point `URA_LIBC` at that folder when it is not on the system path.
+
 ## Used by
 
 This library stays in [uranest](https://github.com/uranest). These apps use it:
