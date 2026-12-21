@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/uranest/math/main/logo.png" width="110" alt="Ura">
+  <img src="https://raw.githubusercontent.com/uranest/core/main/assets/logo.png" width="110" alt="Ura">
 </p>
 
 <h1 align="center">sqlite</h1>
@@ -84,7 +84,8 @@ conn/run.ura
 
 If the library is missing, `Sqlite::open` fails with a clear reason.
 
-## Examples
+## Used by
 
-This is a reusable library. It stays in [uranest](https://github.com/uranest).
-Apps and demos that use it live on [mohammedhrima](https://github.com/mohammedhrima).
+This library stays in [uranest](https://github.com/uranest). These apps use it:
+
+- [Atelier](https://github.com/mohammedhrima/booking) — Open studios, held sessions, and notes.
