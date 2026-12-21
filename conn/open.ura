@@ -8,24 +8,102 @@ fn err(prefix String) String:
     reason String = String::new(raw)
     return $"{prefix}: {reason}\n"
 
+fn tune():
+    err i8[] = []
+    sqlite::sqlite3_exec(self.handle, "PRAGMA journal_mode=WAL", [], [], &err)
+    if err != []:
+        sqlite::sqlite3_free(err)
+        err = []
+    sqlite::sqlite3_exec(self.handle, "PRAGMA synchronous=NORMAL", [], [], &err)
+    if err != []:
+        sqlite::sqlite3_free(err)
+        err = []
+    sqlite::sqlite3_exec(self.handle, "PRAGMA busy_timeout=5000", [], [], &err)
+    if err != []:
+        sqlite::sqlite3_free(err)
+
+fn openReaders():
+    n i32 = os::cpuCount()
+    if n > 8:
+        n = 8
+    if n < 1:
+        n = 1
+    i i32 = 0
+    while i < n:
+        handle i8[] = []
+        flags i32 = sqlite::OPEN_READONLY
+        code i32 = sqlite::sqlite3_open_v2(self.path.chars(), &handle, flags, [])
+        if code == sqlite::OK and handle != []:
+            reader Sqlite
+            reader.handle = handle
+            reader.lock = Mutex::new()
+            reader.path = self.path
+            self.readers.push(reader)
+        else:
+            if handle != []:
+                sqlite::sqlite3_close(handle)
+        i += 1
+
 pub fn open(path String) Promise<Sqlite>:
     handle i8[] = []
     code i32 = sqlite::sqlite3_open(path.chars(), &handle)
-    db Sqlite = {handle: handle}
+    lock Mutex = Mutex::new()
+    db Sqlite = {handle: handle, lock: lock}
+    db.path = path
+    db.pool = Mutex::new()
     failed bool = code != sqlite::OK
     if failed:
         msg String = db.err($"sqlite open {path}")
         db.close()
         return Promise::fail(msg)
+    if not db.lock.ready:
+        db.close()
+        return Promise::fail("sqlite: out of memory\n")
+    db.tune()
+    db.openReaders()
     return Promise::ok(db)
 
+fn closeReaders():
+    for i in Range::new(0, self.readers.size):
+        self.readers[i].close()
+    self.readers.clear()
+
 fn close() Status:
+    self.closeReaders()
     empty bool = self.handle == []
     if empty:
+        if self.lock.ready:
+            self.lock.close()
+        if self.pool.ready:
+            self.pool.close()
         return Status::ok()
+    self.dropStmts()
     code i32 = sqlite::sqlite3_close(self.handle)
     self.handle = []
+    if self.lock.ready:
+        self.lock.close()
+    if self.pool.ready:
+        self.pool.close()
     failed bool = code != sqlite::OK
     if failed:
         return Status::fail("sqlite close failed\n")
     return Status::ok()
+
+fn hold():
+    self.lock.lock()
+
+fn release():
+    self.lock.unlock()
+
+fn pickRead() i32:
+    if self.readers.size == 0:
+        return -1
+    if self.pool.ready:
+        self.pool.lock()
+    at i32 = self.readerAt
+    self.readerAt += 1
+    if self.readerAt >= self.readers.size:
+        self.readerAt = 0
+    if self.pool.ready:
+        self.pool.unlock()
+    return at

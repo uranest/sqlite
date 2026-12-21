@@ -3,23 +3,36 @@ type Rows = Array<Strings>
 
 struct Sqlite:
     handle i8[]
+    lock Mutex
+    stmtSql Array<String>
+    stmtMem Array<i8[]>
+    readers Array<Sqlite>
+    readerAt i32
+    pool Mutex
+    path String
 
     use "./open"
+    use "./cache"
     use "./run"
 
 operator = (left &Sqlite, right &Sqlite):
     same bool = left.handle == right.handle
     if same:
         return
-    live bool = left.handle != []
-    if live:
-        sqlite::sqlite3_close(left.handle)
+    left.close()
     left.handle = right.handle
+    left.lock = right.lock
+    left.stmtSql = right.stmtSql
+    left.stmtMem = right.stmtMem
+    left.readers = right.readers
+    left.readerAt = right.readerAt
+    left.pool = right.pool
+    left.path = right.path
     right.handle = []
+    right.stmtSql.clear()
+    right.stmtMem.clear()
+    right.readers.clear()
+    right.readerAt = 0
 
 operator clean(db &Sqlite):
-    empty bool = db.handle == []
-    if empty:
-        return
-    sqlite::sqlite3_close(db.handle)
-    db.handle = []
+    db.close()

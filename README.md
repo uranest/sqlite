@@ -58,7 +58,7 @@ fn main() i32:
     return 0
 ```
 
-A dropped `Sqlite` closes itself. `close()` is still there when you want the status.
+A dropped `Sqlite` closes itself. `close()` is still there when you want the status. Calls on one `Sqlite` wait on a `Mutex`, so several HTTP workers can share it.
 
 ## API
 
@@ -70,6 +70,7 @@ A dropped `Sqlite` closes itself. `close()` is still there when you want the sta
 | `db.query(sql)` | `Promise<Rows>` |
 | `db.queryParams(sql, args)` | `Promise<Rows>`; `?` placeholders |
 | `db.changes()` | `i32` |
+| `db.execParamsId(sql, args)` | `Promise<i32>` last insert row id |
 | `db.close()` | `Status` |
 
 ## Files

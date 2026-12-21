@@ -1,0 +1,39 @@
+fn dropStmts():
+    for i in Range::new(0, self.stmtMem.size):
+        stmt i8[] = self.stmtMem[i]
+        if stmt != []:
+            sqlite::sqlite3_finalize(stmt)
+    self.stmtSql.clear()
+    self.stmtMem.clear()
+
+fn findStmt(sql String) i32:
+    for i in Range::new(0, self.stmtSql.size):
+        if self.stmtSql[i] == sql:
+            return i
+    return -1
+
+fn cached(sql String) i8[]:
+    at i32 = self.findStmt(sql)
+    if at >= 0:
+        stmt i8[] = self.stmtMem[at]
+        sqlite::sqlite3_reset(stmt)
+        sqlite::sqlite3_clear_bindings(stmt)
+        return stmt
+
+    stmt i8[] = []
+    tail i8[] = []
+    code i32 = sqlite::sqlite3_prepare_v2(self.handle, sql.chars(), -1, &stmt, &tail)
+    if code != sqlite::OK:
+        if stmt != []:
+            sqlite::sqlite3_finalize(stmt)
+        empty i8[] = []
+        return empty
+
+    self.stmtSql.push(sql)
+    self.stmtMem.push(stmt)
+    return stmt
+
+fn doneStmt(stmt i8[]):
+    if stmt != []:
+        sqlite::sqlite3_reset(stmt)
+        sqlite::sqlite3_clear_bindings(stmt)
