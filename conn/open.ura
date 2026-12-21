@@ -5,7 +5,7 @@ fn err(prefix String) String:
     raw i8[] = sqlite::sqlite3_errmsg(self.handle)
     if raw == []:
         return $"{prefix}: unknown error\n"
-    reason String = String::create(raw)
+    reason String = String::new(raw)
     return $"{prefix}: {reason}\n"
 
 pub fn open(path String) Promise<Sqlite>:
@@ -22,10 +22,10 @@ pub fn open(path String) Promise<Sqlite>:
 fn close() Status:
     empty bool = self.handle == []
     if empty:
-        return Status::ok(0)
+        return Status::ok()
     code i32 = sqlite::sqlite3_close(self.handle)
     self.handle = []
     failed bool = code != sqlite::OK
     if failed:
         return Status::fail("sqlite close failed\n")
-    return Status::ok(0)
+    return Status::ok()

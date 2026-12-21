@@ -14,7 +14,7 @@ use "@/core"
             return Promise::fail("sqlite: library not found\n")
 
         fn close() Status:
-            return Status::ok(0)
+            return Status::ok()
 
         fn exec(sql String) Status:
             return Status::fail("sqlite: library not found\n")

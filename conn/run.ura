@@ -1,11 +1,9 @@
 fn bindArgs(stmt i8[], args &Array<String>) Status:
-    i i32 = 0
-    while i < args.size:
+    for i in Range::new(0, args.size):
         code i32 = sqlite::sqlite3_bind_text(stmt, i + 1, $args[i], args[i].size, [])
         if code != sqlite::OK:
             return Status::fail(self.err("sqlite bind"))
-        i += 1
-    return Status::ok(0)
+    return Status::ok()
 
 fn readRows(stmt i8[], sql String) Promise<Rows>:
     rows Rows
@@ -20,16 +18,14 @@ fn readRows(stmt i8[], sql String) Promise<Rows>:
 
         row Row
         cols i32 = sqlite::sqlite3_column_count(stmt)
-        i i32 = 0
-        while i < cols:
+        for i in Range::new(0, cols):
             text i8[] = sqlite::sqlite3_column_text(stmt, i)
             missing bool = text == []
             if missing:
                 cell String
                 row.push(cell)
             else:
-                row.push(String::create(text))
-            i += 1
+                row.push(String::new(text))
         rows.push(row)
     return Promise::ok(rows)
 
@@ -44,11 +40,11 @@ fn exec(sql String) Status:
         msg String
         live bool = err != []
         if live:
-            msg = String::create(err)
+            msg = String::new(err)
             sqlite::sqlite3_free(err)
             return Status::fail($"sqlite exec: {msg}\n")
         return Status::fail(self.err("sqlite exec"))
-    return Status::ok(0)
+    return Status::ok()
 
 fn execParams(sql String, args Array<String>) Status:
     empty bool = self.handle == []
@@ -83,7 +79,7 @@ fn execParams(sql String, args Array<String>) Status:
             return Status::fail(self.err($"sqlite step {sql}"))
 
     sqlite::sqlite3_finalize(stmt)
-    return Status::ok(0)
+    return Status::ok()
 
 fn query(sql String) Promise<Rows>:
     empty Array<String>
