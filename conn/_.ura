@@ -1,6 +1,3 @@
-type Row = Strings
-type Rows = Array<Strings>
-
 struct Sqlite:
     handle i8[]
     lock Mutex

@@ -5,8 +5,8 @@ fn bindArgs(stmt i8[], args &Array<String>) Status:
             return Status::fail(self.err("sqlite bind"))
     return Status::ok()
 
-fn readRows(stmt i8[], sql String) Promise<Rows>:
-    rows Rows
+fn readRows(stmt i8[], sql String) Promise<Sqlite::Rows>:
+    rows Sqlite::Rows
     while True:
         code i32 = sqlite::sqlite3_step(stmt)
         done bool = code == sqlite::DONE
@@ -16,7 +16,7 @@ fn readRows(stmt i8[], sql String) Promise<Rows>:
         if not rowOk:
             return Promise::fail(self.err($"sqlite step {sql}"))
 
-        row Row
+        row Sqlite::Row
         cols i32 = sqlite::sqlite3_column_count(stmt)
         for i in Range::new(0, cols):
             text i8[] = sqlite::sqlite3_column_text(stmt, i)
@@ -90,11 +90,16 @@ fn runExec(sql String, args Array<String>) Status:
 fn execParams(sql String, args Array<String>) Status:
     return self.runExec(sql, args)
 
-fn query(sql String) Promise<Rows>:
+fn dropQuery(stmt i8[], why String) Promise<Sqlite::Rows>:
+    self.doneStmt(stmt)
+    self.release()
+    return Promise::fail(why)
+
+fn query(sql String) Promise<Sqlite::Rows>:
     empty Array<String>
     return self.queryParams(sql, empty)
 
-fn runQuery(sql String, args Array<String>) Promise<Rows>:
+fn runQuery(sql String, args Array<String>) Promise<Sqlite::Rows>:
     empty bool = self.handle == []
     if empty:
         return Promise::fail("sqlite: closed\n")
@@ -115,23 +120,16 @@ fn runQuery(sql String, args Array<String>) Promise<Rows>:
             self.release()
             return Promise::fail("sqlite bind pending\n")
 
-    rows Rows = match self.readRows(stmt, sql):
-                case fail(e):
-                    self.doneStmt(stmt)
-                    self.release()
-                    return Promise::fail(e)
-                case pending():
-                    self.doneStmt(stmt)
-                    self.release()
-                    return Promise::fail("sqlite query pending\n")
-                case ok(got):
-                    got
+    rows Sqlite::Rows = match self.readRows(stmt, sql):
+                        case fail(e):   return self.dropQuery(stmt, e)
+                        case pending(): return self.dropQuery(stmt, "sqlite query pending\n")
+                        case ok(got):   got
 
     self.doneStmt(stmt)
     self.release()
     return Promise::ok(rows)
 
-fn queryParams(sql String, args Array<String>) Promise<Rows>:
+fn queryParams(sql String, args Array<String>) Promise<Sqlite::Rows>:
     at i32 = self.pickRead()
     if at >= 0:
         return self.readers[at].runQuery(sql, args)

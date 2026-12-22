@@ -1,0 +1,2 @@
+type Row = Strings
+type Rows = Array<Strings>

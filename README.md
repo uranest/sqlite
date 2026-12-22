@@ -67,8 +67,8 @@ A dropped `Sqlite` closes itself. `close()` is still there when you want the sta
 | `Sqlite::open(path)` | `Promise<Sqlite>` |
 | `db.exec(sql)` | `Status` |
 | `db.execParams(sql, args)` | `Status`; `?` placeholders |
-| `db.query(sql)` | `Promise<Rows>` |
-| `db.queryParams(sql, args)` | `Promise<Rows>`; `?` placeholders |
+| `db.query(sql)` | `Promise<Sqlite::Rows>` |
+| `db.queryParams(sql, args)` | `Promise<Sqlite::Rows>`; `?` placeholders |
 | `db.changes()` | `i32` |
 | `db.execParamsId(sql, args)` | `Promise<i32>` last insert row id |
 | `db.close()` | `Status` |
@@ -77,6 +77,7 @@ A dropped `Sqlite` closes itself. `close()` is still there when you want the sta
 
 ```
 _.ura
+row/_.ura
 bindings/_.ura
 conn/_.ura
 conn/open.ura

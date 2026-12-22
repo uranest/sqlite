@@ -1,12 +1,22 @@
+// uranest/sqlite — libsqlite3 driver.
+//
+//     db Sqlite = match Sqlite::open("app.db"):
+//                 case ok(got): got
+//     match db.query("select x from t"):
+//         case ok(rows): io::out($"{rows.size}\n")
+//
+// Apps: prefer @/db.
+
 use "@/core"
+
+mod Sqlite:
+    use "./row"
 
 @if has("sqlite3"):
     use "./bindings"
     use "./conn"
 @else:
     io::err("sqlite: library not found\n")
-    type Row = Strings
-    type Rows = Array<Strings>
 
     struct Sqlite:
         handle i8[]
@@ -23,10 +33,10 @@ use "@/core"
         fn execParams(sql String, args Array<String>) Status:
             return Status::fail("sqlite: library not found\n")
 
-        fn query(sql String) Promise<Rows>:
+        fn query(sql String) Promise<Sqlite::Rows>:
             return Promise::fail("sqlite: library not found\n")
 
-        fn queryParams(sql String, args Array<String>) Promise<Rows>:
+        fn queryParams(sql String, args Array<String>) Promise<Sqlite::Rows>:
             return Promise::fail("sqlite: library not found\n")
 
         fn changes() i32:
