@@ -9,3 +9,4 @@ main
 *.db
 *.db-*
 native/
+.cursor/
