@@ -1,0 +1,43 @@
+fn sqliteMissDir() String:
+    raw String = fs::join(env::home(), ".ura/deps/sqlite")
+    if fs::exists(raw):
+        return fs::real(raw)
+    return raw
+
+fn sqliteMissHint() String:
+    path String = sqliteMissDir()
+    return $"The Ura package sqlite is installed.\nThe C library libsqlite3 is missing.\nura install installs Ura packages. make installs the C library.\n\nCopy this command, paste it in the terminal, and press Enter:\nmake -C {path}\n"
+
+struct Sqlite:
+    handle i8[]
+
+    pub fn open(path String) Promise<Sqlite>:
+        return Promise::fail(sqliteMissHint())
+
+    fn close() Status:
+        return Status::ok()
+
+    fn exec(sql String) Status:
+        return Status::fail(sqliteMissHint())
+
+    fn execParams(sql String, args Array<String>) Status:
+        return Status::fail(sqliteMissHint())
+
+    fn query(sql String) Promise<Sqlite::Rows>:
+        return Promise::fail(sqliteMissHint())
+
+    fn queryParams(sql String, args Array<String>) Promise<Sqlite::Rows>:
+        return Promise::fail(sqliteMissHint())
+
+    fn changes() i32:
+        return 0
+
+    fn execParamsId(sql String, args Array<String>) Promise<i32>:
+        return Promise::fail(sqliteMissHint())
+
+operator = (left &Sqlite, right &Sqlite):
+    left.handle = right.handle
+    right.handle = []
+
+operator clean(db &Sqlite):
+    db.handle = []
