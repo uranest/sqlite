@@ -57,6 +57,8 @@ fn main() i32:
 
 A dropped `Sqlite` closes itself. `close()` is still there when you want the status. Calls on one `Sqlite` wait on a `Mutex`, so several HTTP workers can share it.
 
+A `:memory:` database keeps queries on the writer. File databases still open WAL readers.
+
 ## API
 
 | Call | Result |
@@ -76,11 +78,15 @@ A dropped `Sqlite` closes itself. `close()` is still there when you want the sta
 
 ```
 _.ura
+missing.ura
 row/_.ura
+user/_.ura
 bindings/_.ura
 conn/_.ura
 conn/open.ura
+conn/cache.ura
 conn/run.ura
+conn/user.ura
 ```
 
 If the library is missing, `Sqlite::open` fails with a clear reason.

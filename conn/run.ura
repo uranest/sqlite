@@ -96,8 +96,7 @@ fn dropQuery(stmt i8[], why String) Promise<Sqlite::Rows>:
     return Promise::fail(why)
 
 fn query(sql String) Promise<Sqlite::Rows>:
-    empty Array<String>
-    return self.queryParams(sql, empty)
+    return self.queryParams(sql, [])
 
 fn runQuery(sql String, args Array<String>) Promise<Sqlite::Rows>:
     empty bool = self.handle == []

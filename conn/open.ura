@@ -23,6 +23,9 @@ fn tune():
         sqlite::sqlite3_free(err)
 
 fn openReaders():
+    if self.path == ":memory:":
+        return
+
     n i32 = os::cpuCount()
     if n > 8:
         n = 8
@@ -34,11 +37,7 @@ fn openReaders():
         flags i32 = sqlite::OPEN_READONLY
         code i32 = sqlite::sqlite3_open_v2(self.path.chars(), &handle, flags, [])
         if code == sqlite::OK and handle != []:
-            reader Sqlite
-            reader.handle = handle
-            reader.lock = Mutex::new()
-            reader.path = self.path
-            self.readers.push(reader)
+            self.readers.push({handle: handle, lock: Mutex::new(), path: self.path})
         else:
             if handle != []:
                 sqlite::sqlite3_close(handle)
@@ -48,9 +47,7 @@ pub fn open(path String) Promise<Sqlite>:
     handle i8[] = []
     code i32 = sqlite::sqlite3_open(path.chars(), &handle)
     lock Mutex = Mutex::new()
-    db Sqlite = {handle: handle, lock: lock}
-    db.path = path
-    db.pool = Mutex::new()
+    db Sqlite = {handle: handle, lock: lock, path: path, pool: Mutex::new()}
     failed bool = code != sqlite::OK
     if failed:
         msg String = db.err($"sqlite open {path}")
