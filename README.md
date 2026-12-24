@@ -25,12 +25,9 @@ use "@/sqlite"
 fn main() i32:
     db Sqlite = match Sqlite::open(":memory:"):
                 case fail(why):
-                    io::err(why.chars())
+                    io::fatal(why)
                     return 1
-                case pending():
-                    return 1
-                case ok(got):
-                    got
+                case ok(got): got
 
     match db.exec("create table t(id integer, name text)"):
         case fail(why):
