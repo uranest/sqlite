@@ -1,0 +1,4 @@
+fn addUser(user Sqlite::User) Status:
+    if user.name.size == 0:
+        return Status::fail("sqlite addUser: name is empty\n")
+    return Status::fail("sqlite addUser: this database has no users\n")

@@ -61,7 +61,9 @@ A dropped `Sqlite` closes itself. `close()` is still there when you want the sta
 
 | Call | Result |
 |---|---|
+| `Sqlite::User::new(name, role, password)` | same user shape as the other databases |
 | `Sqlite::open(path)` | `Promise<Sqlite>` |
+| `db.addUser(user)` | `Status`; SQLite has no users, so this returns that reason |
 | `db.exec(sql)` | `Status` |
 | `db.execParams(sql, args)` | `Status`; `?` placeholders |
 | `db.query(sql)` | `Promise<Sqlite::Rows>` |

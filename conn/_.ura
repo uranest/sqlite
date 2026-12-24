@@ -11,6 +11,7 @@ struct Sqlite:
     use "./open"
     use "./cache"
     use "./run"
+    use "./user"
 
 operator = (left &Sqlite, right &Sqlite):
     same bool = left.handle == right.handle

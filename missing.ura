@@ -6,7 +6,14 @@ fn sqliteMissDir() String:
 
 fn sqliteMissHint() String:
     path String = sqliteMissDir()
-    return $"The Ura package sqlite is installed.\nThe C library libsqlite3 is missing.\nura install installs Ura packages. make installs the C library.\n\nCopy this command, paste it in the terminal, and press Enter:\nmake -C {path}\n"
+    text String = "The Ura package sqlite is installed.\n"
+        "The C library libsqlite3 is missing.\n"
+        "ura install installs Ura packages. make installs the C library.\n"
+        "\n"
+        "Copy this command, paste it in the terminal, and press Enter:\n"
+    cmd String = $"make -C {path}\n"
+    text.join(cmd.chars())
+    return text
 
 struct Sqlite:
     handle i8[]
@@ -34,6 +41,9 @@ struct Sqlite:
 
     fn execParamsId(sql String, args Array<String>) Promise<i32>:
         return Promise::fail(sqliteMissHint())
+
+    fn addUser(user Sqlite::User) Status:
+        return Status::fail(sqliteMissHint())
 
 operator = (left &Sqlite, right &Sqlite):
     left.handle = right.handle

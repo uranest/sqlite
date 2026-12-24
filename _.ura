@@ -11,6 +11,12 @@ use "@/core"
 
 mod Sqlite:
     use "./row"
+    use "./user"
+
+operator = (left &Sqlite::User, right &Sqlite::User):
+    left.name = right.name
+    left.role = right.role
+    left.password = right.password
 
 @if has("sqlite3"):
     use "./bindings"
